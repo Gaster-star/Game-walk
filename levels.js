@@ -385,9 +385,9 @@ platforms: [
       // Правый массивный выступ с розовым рычагом (366x110)
       { x: 1410, y: 1380, w: 366, h: 110, climbable: false, sprite: 'lvl6_wall_366x110' },
 
-      // Правая ступенька (190x31) и две средние полки (по 320x31)
+      // Правая ступенька и две средние полки (перепад между y = 1205 и y = 1110 — ровно 95 px)
       { x: 1130, y: 1255, w: 190, h: 24, climbable: false, sprite: 'lvl6_plat_190x31' },
-      { x: 350, y: 1245, w: 320, h: 24, climbable: false, sprite: 'lvl6_plat_320x31' },
+      { x: 350, y: 1205, w: 320, h: 24, climbable: false, sprite: 'lvl6_plat_320x31' },
       { x: 710, y: 1110, w: 320, h: 24, climbable: false, sprite: 'lvl6_plat_320x31' },
 
       // Промежуточная ступенька (190x31)
