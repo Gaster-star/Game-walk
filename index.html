@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Co-op Platformer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Плавающая кнопка рестарта во время игры -->
+<div id="inGameHud" class="ingame-hud hidden">
+  <button id="inGameRestartBtn" class="hud-btn">↻ Заново (R)</button>
+  <button id="inGameMenuBtn" class="hud-btn secondary">≡ Уровни</button>
+  <label class="hud-btn secondary" style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+    <input type="checkbox" id="autoGrab" checked>
+    Автозахват
+  </label>
+</div>
+
+  <!-- 1. Начальный экран -->
+<div id="startScreen" class="screen">
+  <img src="assets/menu_bg.png" alt="Фон меню" class="menu-layer menu-bg">
+  <img src="assets/menu_anim.gif" alt="Анимация" class="menu-layer menu-anim">
+
+  <div class="menu-window">
+    <div class="menu-title-box">
+      <h1 class="game-title">Прогулка</h1>
+    </div>
+
+    <button id="playBtn" class="menu-img-btn btn-play">Играть</button>
+    <button id="openLevelsBtn" class="menu-img-btn btn-levels">Уровни</button>
+  </div>
+</div>
+
+
+  <!-- 2. Экран выбора уровня -->
+<div id="levelScreen" class="screen hidden">
+  <div class="album-stage">
+    <img src="assets/album_bg.png" alt="Книга уровней" class="album-bg">
+    <div id="levelGrid" class="album-overlay"></div>
+    <button id="backToMainBtn" class="album-back-btn">← Назад</button>
+  </div>
+</div>
+
+  <!-- 3. Экран смерти -->
+<div id="deathScreen" class="screen hidden">
+  <img src="assets/death_bg.png" alt="Экран поражения" class="death-bg">
+  <div class="death-shade"></div>
+
+  <div class="death-panel">
+    <h2 class="death-title">Уровень не пройден</h2>
+
+    <div class="death-stats">
+      <div class="death-stat-row">
+        <span>Уровень:</span>
+        <strong id="deathLevelName">—</strong>
+      </div>
+      <div class="death-stat-row">
+        <span>Очки за попытку:</span>
+        <strong id="deathRunScore">🦋 0</strong>
+      </div>
+      <div class="death-stat-row">
+        <span>Рекорд уровня:</span>
+        <strong id="deathBestScore">🦋 0</strong>
+      </div>
+    </div>
+
+    <div class="death-actions">
+      <button id="deathRetryBtn" class="death-btn primary">↻ Заново (R)</button>
+      <button id="deathLevelsBtn" class="death-btn secondary">≡ Выбор уровня</button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- скрытый чекбокс авто-зацепа для совместимости с физикой -->
+  <input type="checkbox" id="autoGrab" checked hidden />
+
+  <script src="sprites.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
+

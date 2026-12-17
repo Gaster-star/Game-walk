@@ -1,0 +1,671 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #111318;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #f1f5f9;
+}
+
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Плавающие кнопки во время прохождения */
+.ingame-hud {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.hud-btn {
+  background: rgba(20, 24, 34, 0.85);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: 0.15s;
+}
+
+.hud-btn:hover {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: #38bdf8;
+}
+
+/* Полноэкранные заставки (100vw x 100vh) */
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #131722;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+/* Картинки для каждого экрана (с лёгким затемнением, чтобы текст и кнопки легко читались) */
+#startScreen {
+  background-image: linear-gradient(rgba(13, 16, 23, 0.45), rgba(13, 16, 23, 0.65)), url('assets/menu_bg.png');
+}
+
+#levelScreen {
+  background-image: linear-gradient(rgba(13, 16, 23, 0.5), rgba(13, 16, 23, 0.7)), url('assets/levels_bg.png');
+}
+
+#deathScreen {
+  background-image: linear-gradient(rgba(30, 10, 15, 0.55), rgba(13, 16, 23, 0.75)), url('assets/death_bg.png');
+}
+
+/* Контент поверх полноэкранного фона (без рамки-коробки) */
+.modal-card {
+  text-align: center;
+  max-width: 680px;
+  width: 90%;
+  padding: 20px;
+}
+
+.game-title {
+  font-size: 54px;
+  letter-spacing: 3px;
+  color: #ffd166;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  margin-bottom: 10px;
+}
+
+.death-title {
+  font-size: 52px;
+  color: #ef4444;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-size: 40px;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+}
+
+.game-subtitle {
+  color: #e2e8f0;
+  font-size: 18px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  margin-bottom: 28px;
+}
+
+.controls-hint {
+  background: rgba(15, 19, 28, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 16px 24px;
+  margin-bottom: 30px;
+  font-size: 16px;
+  line-height: 1.8;
+  backdrop-filter: blur(4px);
+}
+
+.tag-a { color: #ff8c42; font-weight: 700; }
+.tag-b { color: #4cc9f0; font-weight: 700; }
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.primary-btn, .secondary-btn {
+  width: 320px;
+  padding: 15px 24px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s, background 0.15s;
+}
+
+.primary-btn {
+  background: #06d6a0;
+  color: #0f172a;
+}
+
+.primary-btn:hover {
+  background: #05c290;
+  transform: scale(1.03);
+}
+
+.secondary-btn {
+  background: rgba(30, 37, 54, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(4px);
+}
+
+.secondary-btn:hover {
+  background: rgba(48, 59, 84, 0.95);
+  transform: scale(1.03);
+}
+
+/* Расширяем контейнер на экране выбора уровней, чтобы 5 карточек с превью красиво поместились */
+#levelScreen .modal-card {
+  max-width: 1120px;
+  width: 94%;
+}
+
+/* Разводим левый и правый столбцы дальше по страницам */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 235px);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  column-gap: 290px; /* увеличено расстояние между левой и правой страницами */
+  row-gap: 20px;
+  justify-content: center;
+  margin: 10px auto 22px;
+}
+
+/* Базовый стиль фотографии */
+.level-item-btn {
+  background: #fdfbf7;
+  color: #2c1e16;
+  border: none;
+  padding: 8px 8px 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.level-item-btn:nth-child(odd) {
+  transform: rotate(-2deg);
+}
+.level-item-btn:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.level-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #161b26;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.level-title {
+  padding: 14px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Georgia', serif;
+  color: #3e2723;
+  text-align: center;
+  width: 100%;
+}
+
+/* При наведении фото выравнивается и приподнимается */
+.level-item-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(255, 209, 102, 0.2);
+  z-index: 5;
+}
+
+.level-item-btn {
+  position: relative;
+}
+
+/* Рукописная заметка / стикер с очками сбоку от фотографии */
+.level-score {
+  position: absolute;
+  right: -54px;
+  top: 22px;
+  background: #fef08a; /* цвет бумажного стикера */
+  color: #3e2723;
+  border: 1px solid rgba(62, 39, 35, 0.25);
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Comic Sans MS', 'Bradley Hand', 'Georgia', cursive, serif;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.28);
+  transform: rotate(6deg);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Для левых карточек (1–3) переносим стикер влево, чтобы не лез на корешок книги */
+.level-item-btn:nth-child(-n+3) .level-score {
+  right: auto;
+  left: -54px;
+  transform: rotate(-6deg);
+}
+
+#startScreen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#startScreen.hidden {
+  display: none;
+}
+
+.menu-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.menu-bg {
+  z-index: 1;
+}
+
+.menu-anim {
+  z-index: 2;
+}
+
+.menu-sidebar {
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 240px;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.14);
+}
+
+.game-title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #1e293b;
+  text-align: center;
+}
+
+.menu-btn {
+  padding: 12px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #3b82f6;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.menu-btn:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}
+
+.menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+}
+
+#startScreen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#startScreen.hidden {
+  display: none;
+}
+
+.menu-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.menu-bg {
+  z-index: 1;
+}
+
+.menu-anim {
+  z-index: 2;
+}
+
+.menu-window {
+  position: absolute;
+  right: 2.5%;
+  top: 16%;
+  z-index: 3;
+  width: min(46vw, 760px);
+  padding: 26px 32px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: rgba(187, 247, 208, 0.58);
+  border: 2px solid rgba(134, 239, 172, 0.85);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px rgba(20, 83, 45, 0.14);
+  box-sizing: border-box;
+}
+
+.menu-title-box {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.game-title {
+  margin: 0;
+  font-size: clamp(26px, 2.4vw, 38px);
+  font-weight: 800;
+  color: #14532d;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.menu-img-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(15, 23, 42, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.menu-img-btn:hover {
+  transform: scale(1.02);
+  filter: brightness(1.05);
+}
+
+.menu-img-btn:active {
+  transform: scale(0.98);
+}
+
+/* Верхняя широкая кнопка «Играть» */
+.btn-play {
+  width: 96%;
+  aspect-ratio: 680 / 92;
+  background-image: url('assets/btn_play.png');
+}
+
+/* Нижняя более узкая кнопка «Уровни» */
+.btn-levels {
+  width: 78%;
+  aspect-ratio: 550 / 88;
+  background-image: url('assets/btn_levels.png');
+}
+
+#deathScreen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 20;
+}
+
+#deathScreen.hidden {
+  display: none;
+}
+
+.death-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Затемнение только справа: левая половина с персонажами полностью чистая */
+.death-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 6, 18, 0) 0%,
+    rgba(24, 6, 18, 0) 45%,
+    rgba(24, 6, 18, 0.52) 68%,
+    rgba(24, 6, 18, 0.84) 100%
+  );
+}
+
+.death-panel {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: min(38vw, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #fdf2f8;
+}
+
+.death-title {
+  margin: 0;
+  font-size: clamp(28px, 2.5vw, 40px);
+  font-weight: 800;
+  color: #fbcfe8;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+
+.death-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: rgba(45, 10, 34, 0.58);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.death-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  color: #f5d0fe;
+}
+
+.death-stat-row strong {
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.death-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.death-btn {
+  padding: 13px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.death-btn.primary {
+  color: #2e061f;
+  background: #f9a8d4;
+}
+
+.death-btn.secondary {
+  color: #fdf2f8;
+  background: rgba(80, 18, 58, 0.78);
+  border: 1px solid rgba(249, 168, 212, 0.45);
+}
+
+.death-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+#levelScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2b130c;
+  z-index: 15;
+}
+
+#levelScreen.hidden {
+  display: none;
+}
+
+.album-stage {
+  position: relative;
+  width: min(100vw, 200vh);
+  aspect-ratio: 2 / 1;
+}
+
+.album-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.album-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+/* Превью уровня строго внутри светлого квадрата */
+.album-photo-btn {
+  position: absolute;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.album-photo-btn:hover {
+  transform: scale(1.035);
+  box-shadow: 0 8px 20px rgba(69, 26, 3, 0.35);
+}
+
+.album-photo-btn::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 6px;
+  font-size: clamp(11px, 1.05vw, 15px);
+  font-weight: 700;
+  color: #fef3c7;
+  background: rgba(69, 26, 3, 0.72);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.album-photo-btn:hover::after {
+  opacity: 1;
+}
+
+/* Счётчик бабочек справа от бордовой иконки на плашке */
+.album-butterfly-count {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 1.5vw, 24px);
+  font-weight: 800;
+  color: #7f1d3a;
+  pointer-events: none;
+  user-select: none;
+}
+
+.album-back-btn {
+  position: absolute;
+  left: 3.5%;
+  bottom: 3%;
+  z-index: 5;
+  padding: 8px 18px;
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 700;
+  color: #fef3c7;
+  background: rgba(69, 26, 3, 0.85);
+  border: 2px solid #d97706;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.album-back-btn:hover {
+  background: #78350f;
+}
+
+
+
